@@ -25,6 +25,11 @@ vec3 applySaturation(vec3 color) {
     return grey + (color - grey) * saturation;
 }
 
+// rotate a vector by a quaternion
+vec3 quat_rotate(vec4 q, vec3 v) {
+    return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v);
+}
+
 void main(void) {
     // read gaussian details
     SplatSource source;
@@ -108,6 +113,10 @@ void main(void) {
         #if SH_BANDS > 0
         // calculate the model-space view direction
             vec3 dir = normalize(center.view * mat3(center.modelView));
+
+            // read rotation and apply to view direction
+            vec4 rot = readRot(source);
+            dir = quat_rotate(vec4(-rot.xyz, rot.w), dir);
 
             // read sh coefficients
             vec3 sh[SH_COEFFS];
